@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мини-цензуратор</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Симулятор злобного цензора: стол, пузо, печать и рабочий день до 18:00.">
+<meta name="theme-color" content="#1b1512">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Цензуратор">
+<meta property="og:title" content="Мини-цензуратор">
+<meta property="og:description" content="Всё переделать. Автора — на дыбу. Рабочий день до 18:00.">
+<meta property="og:image" content="https://jenikolt.github.io/miniCensurator/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="dist/app.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Кабинет цензора"></canvas>
+
+<div id="hud" hidden>
+  <div id="time" aria-label="Время">09:00</div>
+  <p id="hint" role="status"></p>
+  <div class="hud-btns">
+    <button id="btn-sound" class="hud-btn" aria-pressed="true">Звук</button>
+    <button id="btn-restart" class="hud-btn">Заново</button>
+  </div>
+</div>
+<div id="tags"></div>
+<div id="bubble" hidden></div>
+<div id="tip" hidden></div>
+<div id="toasts" role="log"></div>
+
+<section id="panel" aria-label="Выбор печати" hidden>
+  <div class="panel-top">
+    <canvas id="preview" width="320" height="320" aria-label="Оттиск"></canvas>
+    <div class="shapes" role="radiogroup" aria-label="Форма печати">
+      <button data-shape="round" role="radio"><i class="s-round"></i>Круг</button>
+      <button data-shape="square" role="radio"><i class="s-square"></i>Квадрат</button>
+      <button data-shape="triangle" role="radio"><i class="s-triangle"></i>Клин</button>
+      <button id="btn-drawer"><i class="s-drawer"></i>Ящик</button>
+    </div>
+  </div>
+  <div id="phrases">
+    <div class="tabs" role="tablist">
+      <button id="tab-ready" role="tab">Готовые</button>
+      <button id="tab-make" role="tab">Сочинить</button>
+      <button id="btn-random" title="Случайная фраза">Наугад</button>
+    </div>
+    <div id="ready" role="tabpanel"></div>
+    <div id="make" role="tabpanel" hidden>
+      <label>Какая <select id="w-adj"></select></label>
+      <label>Работа <select id="w-noun"></select></label>
+      <label>Автор <select id="w-author"></select></label>
+    </div>
+  </div>
+  <div id="approve-note" hidden></div>
+  <div class="panel-foot">
+    <button id="btn-back" class="btn">Откинуться</button>
+    <button id="btn-send" class="btn primary">В проверенные</button>
+  </div>
+</section>
+<button id="btn-close" class="btn floating" hidden>Закрыть ящик</button>
+
+<section id="call" role="dialog" aria-label="Телефонный разговор" hidden>
+  <h2 id="call-who"></h2>
+  <p id="call-text"></p>
+  <div id="call-replies"></div>
+</section>
+
+<section id="start" class="screen">
+  <div class="form">
+    <p class="form-no">Форма № 1251-бис</p>
+    <h1>Мини&shy;цензуратор</h1>
+    <p>Вы — Пал Палыч. У вас стол, печать и живот. Авторы несут тексты и картины, вы ставите на них крест. Иногда круг.</p>
+    <p>Рабочий день с 9 до 18, это около девяти минут. Одобрять ничего не надо.</p>
+    <button id="btn-start" class="btn primary big" disabled>Кабинет проветривается…</button>
+    <p class="fine">Содержит мат, бюрократию и берёзы. 18+</p>
+  </div>
+</section>
+<section id="end" class="screen" hidden>
+  <div class="form">
+    <p class="form-no" id="end-no"></p>
+    <h1 id="end-title"></h1>
+    <p id="end-text"></p>
+    <figure id="end-fig"><canvas id="end-doc" width="360" height="509"></canvas><figcaption>Экспонат дня. Подшит.</figcaption></figure>
+    <button id="btn-again" class="btn primary big">Новый рабочий день</button>
+  </div>
+</section>
+<noscript>Нужен JavaScript. Без него цензура невозможна.</noscript>
+<script src="dist/app.js"></script>
+</body>
+</html>
