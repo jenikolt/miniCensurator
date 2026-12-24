@@ -38,11 +38,11 @@
 Модели строятся кодом, звук синтезируется. Все ресурсы вшиты в `dist/app.js` и `dist/app.css`.
 
 ```
-npm install
-npm run build    # src → dist, новая версия кэша в sw.js
-npm run serve    # http://localhost:5187
-npm test         # фразы, генераторы, планировщик
-npm run deploy   # сборка → ветка gh-pages
+pnpm install
+pnpm run build    # src → dist, новая версия кэша в sw.js
+pnpm run serve    # http://localhost:5187
+pnpm test         # фразы, генераторы, планировщик
+pnpm run deploy   # сборка → ветка gh-pages
 ```
 
 Адрес с `?debug` открывает `window.__game`. Скрипты `qa/tour.js`, `qa/look.js`, `qa/perf.js` — сценарии для Playwright.
