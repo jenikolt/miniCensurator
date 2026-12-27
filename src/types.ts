@@ -19,6 +19,8 @@ export interface TextDoc {
   font: Font;
   center?: boolean;
   tags: Tag[];
+  /** Подпись, если автор ясен из текста (Костик, судовой кот). Иначе имя придумает лист. */
+  author?: string;
 }
 export interface TextGen {
   id: string;
@@ -61,7 +63,11 @@ export const matches = (m: Meta, w: Want) =>
 /** Как выглядит лист. picture — рисует художник по id, остальное — типографские шаблоны src/content/archive/faces. */
 export type Face =
   | { type: 'picture'; id: string }
-  | { type: 'scroll' | 'titlepage' | 'typescript' | 'print' | 'playbill' | 'manuscript' | 'telegram' | 'tablet'; lines: string[]; ornament?: string };
+  | {
+      type: 'scroll' | 'titlepage' | 'typescript' | 'print' | 'playbill' | 'manuscript' | 'telegram' | 'tablet';
+      lines: string[];
+      ornament?: string;
+    };
 export interface ArchiveItem {
   id: string;
   face: Face;

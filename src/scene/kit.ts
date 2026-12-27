@@ -37,7 +37,8 @@ export const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 
   m.rotation.set(rx, ry, rz);
   return m;
 };
-export const box = (w: number, h: number, d: number, r = 0.008) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
+export const box = (w: number, h: number, d: number, r = 0.008) =>
+  new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
 export const cyl = (a: number, b: number, h: number, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
 export const ball = (r: number, a = 24, b = 16) => new THREE.SphereGeometry(r, a, b);
 export const lathe = (pts: [number, number][], n = 32) =>

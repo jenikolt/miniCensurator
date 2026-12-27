@@ -48,5 +48,10 @@ export function drawerView(aspect: number): ViewPose {
 
 export function phoneView(p: Vector3, aspect: number): ViewPose {
   const n = narrowness(aspect);
-  return { pos: [mix(0.25, 0.12, n), mix(1.35, 1.55, n), mix(0.85, 1.15, n)], target: [p.x - 0.05, TOP + 0.02, p.z], fov: mix(42, 52, n), oy: -0.08 };
+  return {
+    pos: [mix(0.25, 0.12, n), mix(1.35, 1.55, n), mix(0.85, 1.15, n)],
+    target: [p.x - 0.05, TOP + 0.02, p.z],
+    fov: mix(42, 52, n),
+    oy: -0.08,
+  };
 }

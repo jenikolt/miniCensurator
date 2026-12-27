@@ -1,18 +1,11 @@
-// Настоящие произведения, которые запрещали. Владелец — архивариус.
+// Настоящие произведения, которые запрещали. Источники и степень уверенности: docs/ARCHIVE.md.
 import type { ArchiveItem } from '../../types.ts';
+import { ANCIENT } from './ancient.ts';
+import { C19 } from './c19.ts';
+import { C20A } from './c20a.ts';
+import { C20B } from './c20b.ts';
+import { C21 } from './c21.ts';
+import { EARLY } from './early.ts';
 
-export const ARCHIVE: ArchiveItem[] = [
-  {
-    id: 'veronese',
-    face: { type: 'picture', id: 'veronese' },
-    kind: 'Картина',
-    title: 'Тайная вечеря',
-    author: 'Паоло Веронезе',
-    when: '1573, Венеция',
-    region: 'europe',
-    era: 'early',
-    banned: 'Инквизиция вызвала художника на допрос: на священной трапезе обнаружились шуты, пьяные немцы, карлик и собака. Велено исправить за три месяца.',
-    after: 'Веронезе исправил название. С тех пор это «Пир в доме Левия», и немцы на месте.',
-    sources: [{ title: 'Gallerie dell’Accademia, Venezia', url: 'https://www.gallerieaccademia.it/' }],
-  },
-];
+/** По порядку эпох: от Атона до соцсетей. */
+export const ARCHIVE: ArchiveItem[] = [...ANCIENT, ...EARLY, ...C19, ...C20A, ...C20B, ...C21];

@@ -177,7 +177,16 @@ export function makeImprint(shape: Shape, text: string, { wear = 1, date = '' } 
 }
 
 /** Шлёпнуть оттиск на лист. x,y — пиксели листа, alpha — сколько краски. */
-export function stampOnto(ctx: Ctx, imprint: HTMLCanvasElement, shape: Shape, x: number, y: number, angle: number, alpha = 0.9, halo = false) {
+export function stampOnto(
+  ctx: Ctx,
+  imprint: HTMLCanvasElement,
+  shape: Shape,
+  x: number,
+  y: number,
+  angle: number,
+  alpha = 0.9,
+  halo = false,
+) {
   const size = SHAPES[shape].size,
     r = new Rng();
   ctx.save();

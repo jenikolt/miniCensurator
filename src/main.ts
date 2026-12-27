@@ -11,6 +11,7 @@ import { createDesk } from './scene/desk.ts';
 import { createBody, LOOK } from './scene/body.ts';
 import { createTube } from './scene/tube.ts';
 import { Secretary } from './scene/secretary.ts';
+import { ready as facesReady } from './content/faces/index.ts';
 import { UI } from './ui.ts';
 import { Game } from './game/index.ts';
 
@@ -19,7 +20,13 @@ declare global {
     __game?: unknown;
   }
 }
-const FONTS = ['600 20px Oswald', '400 20px "PT Mono"', '400 20px "Old Standard TT"', '700 20px "Old Standard TT"', '400 20px "Marck Script"'];
+const FONTS = [
+  '600 20px Oswald',
+  '400 20px "PT Mono"',
+  '400 20px "Old Standard TT"',
+  '700 20px "Old Standard TT"',
+  '400 20px "Marck Script"',
+];
 const DEBUG = /[?&](debug|qa)\b/.test(location.search),
   QA = /[?&]qa\b/.test(location.search); // цикл не крутится, кадры считает step()
 
@@ -63,7 +70,8 @@ async function boot(): Promise<void> {
   game = new Game({ stage, mats, room, clock, desk, body, secretary, tube, tweens, audio, ui });
   addEventListener('resize', () => game.resize());
   game.resize();
-  await Promise.all(pending);
+  await Promise.all([...pending, facesReady]);
+  game.factory.warm();
 
   // ── ввод: тап — действие, протяжка в кабинете — осмотреться ──
   type Pick = { action: Action; hit: THREE.Intersection } | undefined;
@@ -183,10 +191,16 @@ async function boot(): Promise<void> {
   ui.ready();
   if (DEBUG) {
     /** Прожить секунды без реального времени: обещания игры успевают выполняться между тиками. */
+    const { port1, port2 } = new MessageChannel(),
+      breathe = () =>
+        new Promise<void>(r => {
+          port1.onmessage = () => r();
+          port2.postMessage(0);
+        }); // setTimeout ждал бы по 4 мс на тик
     const step = async (seconds: number) => {
       for (let i = 0, n = Math.max(1, Math.round(seconds * 30)); i < n; i++) {
         live(1 / 30);
-        await new Promise(r => setTimeout(r));
+        await breathe();
       }
       stage.dirtyShadows();
       stage.renderer.info.reset();
@@ -204,4 +218,5 @@ boot().catch(err => {
   console.error(err);
   document.getElementById('btn-start')!.textContent = 'Нужен браузер с WebGL 2';
 });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEBUG) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !DEBUG)
+  navigator.serviceWorker.register('sw.js').catch(() => {});

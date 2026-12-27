@@ -23,7 +23,17 @@ import { DOOR } from '../scene/room.ts';
 import { JOKES } from '../scene/jokes.ts';
 import { roomView, docView, drawerView, phoneView, narrowness } from '../views.ts';
 import type { UI } from '../ui.ts';
-import { newStats, type ArchiveItem, type Call, type Day, type Directive, type Ending, type Meta, type Shape, type Slip } from '../types.ts';
+import {
+  newStats,
+  type ArchiveItem,
+  type Call,
+  type Day,
+  type Directive,
+  type Ending,
+  type Meta,
+  type Shape,
+  type Slip,
+} from '../types.ts';
 import { outcomeOf, Supply, verdictOf } from './rules.ts';
 
 const OPEN = 9 * 60,
@@ -211,6 +221,8 @@ export class Game {
   finish(info: Ending): void {
     this.phase = 'over';
     this.go('room');
+    const { own, outcomes: o } = this.stats;
+    this.audio.ending(this.fatal ? 'dry' : own === 'passed' ? 'warm' : o.smuggled > 2 ? 'sly' : 'dry');
     this.ui.order(null);
     this.saved.days = [...this.saved.days.filter(d => d !== this.day.id), this.day.id].slice(-12);
     save(this.saved);
@@ -254,7 +266,14 @@ export class Game {
     doc.root.rotation.set(0, s.ry, 0);
   }
   slot(tray: THREE.Object3D, i: number) {
-    return { x: tray.position.x, y: TOP + 0.016 + i * 0.019, z: tray.position.z, rx: 0, ry: tray.rotation.y + Math.sin(i * 7 + 2) * 0.045, rz: 0 };
+    return {
+      x: tray.position.x,
+      y: TOP + 0.016 + i * 0.019,
+      z: tray.position.z,
+      rx: 0,
+      ry: tray.rotation.y + Math.sin(i * 7 + 2) * 0.045,
+      rz: 0,
+    };
   }
 
   // ─────────── печати ───────────
@@ -333,8 +352,7 @@ export class Game {
     const [px, py] = doc.toPixels(uv);
     stampOnto(doc.ctx, this.imprint, shape, px, py, angle, dry ? 0.09 : 0.92, doc.framed && !dry);
     doc.tex.needsUpdate = true;
-    this.audio.stamp(dry);
-    if (shape === 'pass') this.audio.click();
+    this.audio.stamp(dry, shape);
     this.stage.shake = dry ? 0.25 : 1;
     navigator.vibrate?.(dry ? 10 : 35);
     if (!dry) doc.stamps.push(shape);
@@ -393,7 +411,7 @@ export class Game {
       save(this.saved);
       const run = this.run;
       this.paused = true;
-      this.audio.paper();
+      this.audio.archive();
       await this.ui.card(item, doc.canvas, verdict);
       if (run !== this.run) return;
       this.paused = false;
@@ -485,7 +503,9 @@ export class Game {
       const taken = this.outbox.splice(0);
       this.audio.paper();
       this.carried.push(...taken);
-      await Promise.all(taken.map((d, i) => tweens.move(d.root, { x: ox, y: 1.02 + i * 0.02, z: STAND_Z + 0.36, ry: 0 }, 0.45, { arc: 0.1 })));
+      await Promise.all(
+        taken.map((d, i) => tweens.move(d.root, { x: ox, y: 1.02 + i * 0.02, z: STAND_Z + 0.36, ry: 0 }, 0.45, { arc: 0.1 })),
+      );
       taken.forEach(d => s.carry.attach(d.root));
       this.say(this.says.shift() ?? this.bags.TAKE.draw());
       await tweens.wait(0.7);
@@ -536,7 +556,8 @@ export class Game {
       }
     }
     this.paused = true;
-    this.audio.paper();
+    if (m.order && !again) this.audio.order();
+    else this.audio.paper();
     await this.ui.paper(m.slip, !!m.order);
     if (run === this.run) this.paused = false;
   }
@@ -728,7 +749,8 @@ export class Game {
       lunch: () => this.eat(),
       order: () => this.showOrder(),
       vault: () => this.openVault(),
-      tube: () => (this.capsule ? this.openMail() : this.lastMail ? this.openMail(true) : this.ui.toast('Труба гудит. Где-то наверху думают.')),
+      tube: () =>
+        this.capsule ? this.openMail() : this.lastMail ? this.openMail(true) : this.ui.toast('Труба гудит. Где-то наверху думают.'),
       phone: () => {
         this.audio.dial();
         this.ui.toast('Длинные гудки. Кто-то дышит им в такт.');
@@ -791,6 +813,7 @@ export class Game {
       if (this.phase === 'work') this.audio.tick(this.tick > 0);
     }
     const day = (this.minutes - OPEN) / (CLOSE - OPEN);
+    this.audio.ambience(quiet ? 0 : this.phase === 'work' && !this.paused ? 1 : this.phase === 'over' ? 0.25 : 0.5, day);
     this.stage.setDaylight(day);
     this.room.setDaylight(day);
     this.room.update?.(dt);
@@ -804,9 +827,13 @@ export class Game {
       P = desk.trayIn.position,
       Q = desk.trayOut.position;
     const speaking = this.speech && this.phase !== 'over' && this.view !== 'drawer' && !this.paused;
+    const head = this.secretary.headTop(),
+      crown = stage.project(head),
+      chin = at(head.x, head.y - 0.3, head.z);
     ui.bubble(
       speaking ? this.speech!.text : null,
-      this.view === 'doc' ? { x: ui.freeRect(stage.w, stage.h).w / 2, y: 150 } : stage.project(this.secretary.headTop()),
+      this.view === 'doc' ? { x: ui.freeRect(stage.w, stage.h).w / 2, y: 150 } : crown,
+      this.view === 'doc' ? 0 : chin.y - crown.y,
     );
     if (this.phase === 'ring') {
       const p = desk.phone.root.position;
@@ -821,14 +848,24 @@ export class Game {
     ui.time(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
     const room = this.view === 'room',
       drawer = this.view === 'drawer';
-    ui.tag('inbox', room && !this.current && (this.inbox.length ? `Входящие: ${this.inbox.length}` : 'Входящих нет'), at(P.x, TOP, P.z + 0.28), { hot: this.inbox.length > 0 });
+    ui.tag(
+      'inbox',
+      room && !this.current && (this.inbox.length ? `Входящие: ${this.inbox.length}` : 'Входящих нет'),
+      at(P.x, TOP, P.z + 0.28),
+      { hot: this.inbox.length > 0 },
+    );
     ui.tag('doc', room && this.current && 'Продолжить', at(DOC.x, TOP, DOC.z + 0.08), { hot: true });
     ui.tag('outbox', room && this.outbox.length > 0 && `Проверено: ${this.outbox.length}`, at(Q.x, TOP, Q.z + 0.28));
     ui.tag('drawer', room && 'Ящик стола', { x: stage.w * 0.86, y: stage.h - 64 });
     ui.tag('lunch', room && this.lunch === 'served' && 'Пирожок', at(desk.lunch.position.x, TOP, desk.lunch.position.z + 0.08));
     const D = desk.drawer.position;
     ui.tag('approve', drawer && this.held !== 'approve' && 'Взять «Одобрено»', at(D.x - 0.13, D.y, D.z + 0.09));
-    ui.tag('pad', drawer && this.held === 'approve' && (this.wet < WET ? `Макнуть ${this.wet}/${WET}` : 'Хватит, мокрая'), at(D.x + 0.1, D.y, D.z + 0.09), { hot: this.wet < WET });
+    ui.tag(
+      'pad',
+      drawer && this.held === 'approve' && (this.wet < WET ? `Макнуть ${this.wet}/${WET}` : 'Хватит, мокрая'),
+      at(D.x + 0.1, D.y, D.z + 0.09),
+      { hot: this.wet < WET },
+    );
     ui.mailWaiting(!!this.capsule && this.view === 'doc');
     ui.canSend(!!this.current && verdictOf(this.current.stamps) !== null);
     ui.hint(this.hintText());
@@ -862,6 +899,7 @@ export class Game {
     this.go('room');
     this.audio.chime();
     await this.tweens.wait(3.2);
+    this.ui.hint('');
     this.finish(ending(this.day, this.stats, this.rng));
   }
 }

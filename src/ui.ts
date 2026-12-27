@@ -166,7 +166,7 @@ export class UI {
   /** Прямоугольник экрана, свободный от панели. */
   freeRect(w: number, h: number): Rect {
     if (w <= h) {
-      const top = Math.min(84, h * 0.12);
+      const top = Math.min($('order').hidden && $('mail').hidden ? 70 : 118, h * 0.15);
       return { x: 0, y: top, w, h: h * 0.55 - top };
     }
     const pw = h <= 480 ? 330 : 374,
@@ -203,6 +203,8 @@ export class UI {
 
   // ── ярлыки в пространстве ──
   tag(name: string, text: string | false | null | undefined, pos?: Pos, { hot = false } = {}): void {
+    // спокойный ярлык за краем экрана не нужен, срочный прижимается к краю
+    if (pos && !hot && (pos.x < 0 || pos.x > innerWidth || pos.y < 0 || pos.y > innerHeight)) text = null;
     let e = this.tags.get(name);
     if (!text || !pos) {
       e?.remove();
@@ -228,7 +230,8 @@ export class UI {
   clearTags(): void {
     for (const n of [...this.tags.keys()]) this.tag(n, null);
   }
-  bubble(text: string | null, pos?: Pos): void {
+  /** face — высота головы говорящего, пикс.: если сверху тесно, реплика встаёт рядом с лицом, а не на него. */
+  bubble(text: string | null, pos?: Pos, face = 0): void {
     const b: Sized = $('bubble');
     if (!text || !pos) {
       this.show('bubble', false);
@@ -241,8 +244,15 @@ export class UI {
       b.w = b.offsetWidth;
       b.h = b.offsetHeight;
     }
-    const x = Math.min(innerWidth - b.w! - 8, Math.max(8, pos.x - b.w! / 2)),
-      y = Math.max(76, pos.y - b.h! - 14);
+    const min = innerWidth <= innerHeight ? 122 : 76,
+      above = pos.y - b.h! - 14,
+      tight = face > 0 && above < min,
+      wide = tight && innerWidth > innerHeight;
+    b.classList.toggle('aside', tight);
+    const left = wide ? pos.x + face * 0.6 : pos.x - b.w! / 2,
+      top = wide ? pos.y + face * 0.2 : tight ? pos.y + face * 1.55 : above;
+    const x = Math.min(innerWidth - b.w! - 8, Math.max(8, left)),
+      y = Math.max(min, top);
     b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
   tip(text: string | null, x = 0, y = 0): void {

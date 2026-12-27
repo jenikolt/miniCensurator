@@ -4,6 +4,7 @@ import type { ArchiveItem, ArtGen, Ctx, Font, Meta, OwnWork, TextDoc, TextGen, W
 import { TEXTS, author } from './text/index.ts';
 import { ARTS } from './art/index.ts';
 import { isFramed, paintFace } from './faces/index.ts';
+import { INK, paintPaper, stockOf, type Stock } from './paper.ts';
 
 export const SHEET_W = 720,
   SHEET_H = 1018;
@@ -37,46 +38,26 @@ export function wrap(ctx: Ctx, text: string, width: number): string[] {
   return out;
 }
 
-export function paper(ctx: Ctx, r: Rng): void {
-  const [w, h] = [SHEET_W, SHEET_H];
-  ctx.fillStyle = r.pick(['#f1e8d2', '#ece2c8', '#f3eddd', '#e9dfc9']);
-  ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 500; i++) {
-    ctx.fillStyle = `rgba(${r.chance(0.5) ? '90,60,20' : '255,255,255'},${r.float(0.03, 0.12)})`;
-    ctx.fillRect(r.float(0, w), r.float(0, h), r.float(1, 12), r.float(1, 2));
-  }
-  const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, h * 0.72);
-  g.addColorStop(0, 'rgba(120,80,30,0)');
-  g.addColorStop(1, 'rgba(120,80,30,.2)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  if (r.chance(0.4)) {
-    // след от стакана
-    ctx.strokeStyle = 'rgba(110,60,15,.24)';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(r.float(80, w - 80), r.float(500, h - 80), 74, r.float(0, 2), r.float(5, 6.2));
-    ctx.stroke();
-  }
-}
-
 /** Казённый бланк: шапка, заголовок, текст с подбором кегля, подпись. */
-function paintForm(ctx: Ctx, r: Rng, no: string, d: Omit<TextDoc, 'tags'>, who: string, foot = 118): void {
+function paintForm(ctx: Ctx, r: Rng, no: string, d: Omit<TextDoc, 'tags'>, who: string, stock: Stock = 'form', foot = 118): void {
   const M = 56,
     W = SHEET_W - M * 2;
-  paper(ctx, r);
-  ctx.fillStyle = '#140e08';
+  const ink = INK[stock];
+  paintPaper(ctx, SHEET_W, SHEET_H, r, stock);
+  ctx.fillStyle = ink.text;
   ctx.font = '400 20px "PT Mono"';
   ctx.textAlign = 'left';
   ctx.fillText('В ГЛАВЦЕНЗУРУ', M, 62);
   ctx.textAlign = 'right';
   ctx.fillText(no, SHEET_W - M, 62);
-  ctx.fillRect(M, 76, W, 2);
-  ctx.fillRect(M, 81, W, 1);
+  if (stock !== 'clay') {
+    ctx.fillRect(M, 76, W, 2);
+    ctx.fillRect(M, 81, W, 1);
+  }
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7a4b2a';
+  ctx.fillStyle = ink.head;
   ctx.fillText(d.kind.toUpperCase(), SHEET_W / 2, 120, W);
-  ctx.fillStyle = '#0f0a06';
+  ctx.fillStyle = ink.text;
   let ts = 48,
     title: string[];
   do {
@@ -96,7 +77,7 @@ function paintForm(ctx: Ctx, r: Rng, no: string, d: Omit<TextDoc, 'tags'>, who: 
     lh = size * 1.24;
     lines = wrap(ctx, d.body, W);
   } while (lines.length * lh > bottom - top && size > 15);
-  ctx.fillStyle = ctx.strokeStyle = d.font === 'hand' ? '#142c78' : '#0f0a06';
+  ctx.fillStyle = ctx.strokeStyle = d.font === 'hand' ? '#142c78' : ink.text;
   ctx.lineWidth = d.font === 'serif' ? 0.9 : 0.6;
   ctx.textAlign = d.center ? 'center' : 'left';
   lines.forEach((l, i) => {
@@ -107,10 +88,10 @@ function paintForm(ctx: Ctx, r: Rng, no: string, d: Omit<TextDoc, 'tags'>, who: 
     ctx.strokeText(l, x, y);
   });
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#140e08';
+  ctx.fillStyle = ink.text;
   ctx.font = '400 20px "PT Mono"';
   ctx.fillText('Автор:', M, SHEET_H - 52);
-  ctx.fillStyle = '#142c78';
+  ctx.fillStyle = ink.sign;
   ctx.font = '40px "Marck Script"';
   ctx.fillText(who, M + 88, SHEET_H - 50, W - 88);
 }
@@ -170,15 +151,24 @@ export class SheetFactory {
       fit = want?.gen ? all.filter(g => g.id === want.gen) : want?.tag ? all.filter(g => g.can.includes(want.tag!)) : [];
     return fit.length ? this.rng.pick(fit) : this.rng.chance(0.42) ? this.arts.draw() : this.texts.draw();
   }
+  /** Холостая картина: общие плитки фактуры создаются при загрузке, а не посреди игры. */
+  warm(): void {
+    const { ctx, r } = this.blank();
+    for (const id of ['child', 'grid']) {
+      const gen = ARTS.find(g => g.id === id);
+      if (gen) paintArt(ctx, r, gen, 'прогрев');
+    }
+  }
   /** Сгенерированный документ. want — чтобы он подошёл под указание. */
   make(want?: Want): Sheet {
     const { canvas, ctx, r } = this.blank(),
       gen = this.pick(want),
-      who = want?.author ?? author(r);
-    if ('paint' in gen) return { canvas, ctx, meta: paintArt(ctx, r, gen, who, want), framed: true };
+      name = want?.author ?? author(r);
+    if ('paint' in gen) return { canvas, ctx, meta: paintArt(ctx, r, gen, name, want), framed: true };
     let d = gen.make(r);
     for (let i = 0; i < 80 && want?.tag && !d.tags.includes(want.tag); i++) d = gen.make(r);
-    paintForm(ctx, r, `вх. № ${++this.no}`, d, who);
+    const who = want?.author ?? d.author ?? name;
+    paintForm(ctx, r, `вх. № ${++this.no}`, d, who, stockOf(gen.id));
     return { canvas, ctx, meta: { origin: 'made', gen: gen.id, kind: d.kind, title: d.title, author: who, tags: d.tags }, framed: false };
   }
   archive(item: ArchiveItem): Sheet {
@@ -192,7 +182,7 @@ export class SheetFactory {
   own(work: OwnWork): Sheet {
     const { canvas, ctx, r } = this.blank(),
       who = 'П. П., 19 лет';
-    paintForm(ctx, r, 'из спецхрана', { ...work, font: 'hand' }, who, 270);
+    paintForm(ctx, r, 'из спецхрана', { ...work, font: 'hand' }, who, 'form', 270);
     // записка архивариуса на скрепке
     ctx.save();
     ctx.translate(SHEET_W - 262, SHEET_H - 178);
