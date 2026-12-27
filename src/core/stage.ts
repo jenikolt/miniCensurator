@@ -65,17 +65,26 @@ export class Stage {
     this.moving = true;
   }
 
-  dirtyShadows() { this.renderer.shadowMap.needsUpdate = true; }
+  dirtyShadows() {
+    this.renderer.shadowMap.needsUpdate = true;
+  }
 
   updateCamera(dt) {
-    const c = this.cur, g = this.goal, k = 1 - Math.exp(-this.speed * dt), l = this.look;
+    const c = this.cur,
+      g = this.goal,
+      k = 1 - Math.exp(-this.speed * dt),
+      l = this.look;
     if (c !== g) {
-      c.pos.lerp(g.pos, k); c.target.lerp(g.target, k);
+      c.pos.lerp(g.pos, k);
+      c.target.lerp(g.target, k);
       for (const key of ['fov', 'ox', 'oy']) c[key] = lerp(c[key], g[key], k);
     }
-    l.yaw = lerp(l.yaw, l.tYaw, k); l.pitch = lerp(l.pitch, l.tPitch, k);
-    this.moving = c.pos.distanceTo(g.pos) + c.target.distanceTo(g.target) > 0.002 ||
-      Math.abs(l.yaw - l.tYaw) + Math.abs(l.pitch - l.tPitch) > 0.001 || this.shake > 0.001;
+    l.yaw = lerp(l.yaw, l.tYaw, k);
+    l.pitch = lerp(l.pitch, l.tPitch, k);
+    this.moving =
+      c.pos.distanceTo(g.pos) + c.target.distanceTo(g.target) > 0.002 ||
+      Math.abs(l.yaw - l.tYaw) + Math.abs(l.pitch - l.tPitch) > 0.001 ||
+      this.shake > 0.001;
 
     const cam = this.camera;
     cam.position.copy(c.pos);
@@ -104,7 +113,9 @@ export class Stage {
     }
   }
 
-  render() { this.renderer.render(this.scene, this.camera); }
+  render() {
+    this.renderer.render(this.scene, this.camera);
+  }
 
   /** Свет дня: t = 0 утро … 1 вечер. */
   setDaylight(t) {

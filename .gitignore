@@ -2,3 +2,5 @@ node_modules/
 .playwright-mcp/
 *.log
 qa/shots/
+.slot*
+qa/tmp/

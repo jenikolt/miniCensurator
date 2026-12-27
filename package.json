@@ -1,13 +1,17 @@
 {
   "name": "minicensurator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Симулятор злобного цензора: 3D-миниатюра на three.js, PWA",
   "scripts": {
+    "check": "tsc --noEmit",
     "build": "node tools/build.mjs",
-    "test": "node --test qa/content.test.mjs",
     "serve": "node tools/serve.mjs",
+    "shot": "node tools/shot.mjs",
+    "sheet": "node tools/sheet.mjs",
+    "test": "node --test qa/*.test.mjs",
+    "qa": "node qa/play.mjs",
     "deploy": "node tools/deploy.mjs"
   },
   "devDependencies": {
@@ -15,8 +19,12 @@
     "@fontsource/old-standard-tt": "^5.3.1",
     "@fontsource/oswald": "^5.3.1",
     "@fontsource/pt-mono": "^5.3.1",
+    "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "sharp": "^0.35.6",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
   }
 }

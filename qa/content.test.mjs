@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADJ, NOUN, AUTHOR, READY, compose } from '../src/content/phrases.js';
-import { TEXTS } from '../src/content/textgen.js';
-import { CALLS } from '../src/content/calls.js';
-import { Rng, Bag } from '../src/core/rng.js';
-import { Tweens } from '../src/core/tween.js';
+import { ADJ, NOUN, AUTHOR, READY, compose } from '../src/content/phrases.ts';
+import { TEXTS } from '../src/content/textgen.ts';
+import { CALLS } from '../src/content/calls.ts';
+import { Rng, Bag } from '../src/core/rng.ts';
+import { Tweens } from '../src/core/tween.ts';
 
 test('определение согласуется с родом слова', () => {
   const n = t => NOUN.findIndex(x => x.t === t);

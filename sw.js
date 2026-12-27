@@ -1,5 +1,5 @@
 // Офлайн-режим: ресурсы из кэша, страница — сначала сеть, чтобы обновления приходили сразу.
-const VERSION = 'f6535a349a';
+const VERSION = 'b0172e1e59';
 const PREFIX = 'censurator-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'dist/app.js', 'dist/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

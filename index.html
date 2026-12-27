@@ -23,6 +23,8 @@
 
 <div id="hud" hidden>
   <div id="time" aria-label="Время">09:00</div>
+  <button id="order" hidden><b>Указание</b><span id="order-text"></span></button>
+  <button id="mail" hidden>Пневмопочта</button>
   <p id="hint" role="status"></p>
   <div class="hud-btns">
     <button id="btn-sound" class="hud-btn" aria-pressed="true">Звук</button>
@@ -41,6 +43,7 @@
       <button data-shape="round" role="radio"><i class="s-round"></i>Круг</button>
       <button data-shape="square" role="radio"><i class="s-square"></i>Квадрат</button>
       <button data-shape="triangle" role="radio"><i class="s-triangle"></i>Клин</button>
+      <button data-shape="pass" role="radio"><i class="s-pass"></i>Пропуск</button>
       <button id="btn-drawer"><i class="s-drawer"></i>Ящик</button>
     </div>
   </div>
@@ -71,13 +74,49 @@
   <div id="call-replies"></div>
 </section>
 
+<section id="paper" class="screen" role="dialog" aria-label="Бумага из пневмопочты" hidden>
+  <div class="slip">
+    <p class="form-no" id="paper-no"></p>
+    <p id="paper-text"></p>
+    <p id="paper-title"></p>
+    <button id="paper-ok" class="btn primary"></button>
+  </div>
+</section>
+<section id="vault" class="screen" role="dialog" aria-label="Спецхран" hidden>
+  <div class="form wide">
+    <p class="form-no" id="vault-count"></p>
+    <h1>Спецхран</h1>
+    <p id="vault-empty">Пока пусто. Среди выдуманных бумаг на стол попадают настоящие: их когда-то запрещали на самом деле. Рассмотрите такую, и карточка ляжет сюда.</p>
+    <div id="vault-list"></div>
+    <button id="vault-ok" class="btn primary">Закрыть</button>
+  </div>
+</section>
+<section id="card" class="screen" role="dialog" aria-label="Историческая справка" hidden>
+  <div class="form wide card">
+    <canvas id="card-img" width="360" height="509" aria-hidden="true"></canvas>
+    <div class="card-body">
+      <p class="form-no">Историческая справка</p>
+      <h2 id="card-title"></h2>
+      <p id="card-author"></p>
+      <p id="card-lead"></p>
+      <p id="card-banned"></p>
+      <p id="card-after"></p>
+      <p id="card-quip"></p>
+      <p id="card-src"></p>
+      <button id="card-ok" class="btn primary">Подшить в дело</button>
+    </div>
+  </div>
+</section>
+
 <section id="start" class="screen">
   <div class="form">
     <p class="form-no">Форма № 1251-бис</p>
     <h1>Мини&shy;цензуратор</h1>
-    <p>Вы — Пал Палыч. У вас стол, печать и живот. Авторы несут тексты и картины, вы ставите на них крест. Иногда круг.</p>
+    <p>Вы — Пал Палыч. У вас стол, печать и живот. Авторы несут тексты и картины, вы запрещаете. Если сверху велят пропустить — пропускаете особой печатью и не спрашиваете.</p>
+    <p>Среди выдуманных бумаг попадаются настоящие: их когда-то где-то запрещали. После решения будет справка.</p>
     <p>Рабочий день с 9 до 18, это около девяти минут. Одобрять ничего не надо.</p>
     <button id="btn-start" class="btn primary big" disabled>Кабинет проветривается…</button>
+    <button id="btn-vault" class="btn">Спецхран</button>
     <p class="fine">Содержит мат, бюрократию и берёзы. 18+</p>
   </div>
 </section>
@@ -87,6 +126,8 @@
     <h1 id="end-title"></h1>
     <p id="end-text"></p>
     <figure id="end-fig"><canvas id="end-doc" width="360" height="509"></canvas><figcaption>Экспонат дня. Подшит.</figcaption></figure>
+    <dl id="end-stats"></dl>
+    <button id="btn-vault-end" class="btn"></button>
     <button id="btn-again" class="btn primary big">Новый рабочий день</button>
   </div>
 </section>
